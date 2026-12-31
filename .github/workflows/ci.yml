@@ -23,4 +23,4 @@ jobs:
       - name: Unit tests, lint, debug APK
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain 2>&1 | tee /tmp/gradle.log || { grep -E '^e: |error:|FAILED|What went wrong' -A2 /tmp/gradle.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
+          ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain 2>&1 | tee /tmp/gradle.log || { grep -E '^e: |Error:|error:|FAILED|What went wrong|First failure' -B2 -A6 /tmp/gradle.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }

@@ -763,6 +763,7 @@ fun QrScannerDialog(onDismiss: () -> Unit, onScanned: (String) -> Unit) {
     )
 }
 
+@OptIn(androidx.camera.core.ExperimentalGetImage::class)
 @Composable
 fun QrCameraPreview(onScanned: (String) -> Unit) {
     val context = LocalContext.current

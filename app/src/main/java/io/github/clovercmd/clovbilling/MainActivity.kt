@@ -206,6 +206,10 @@ object BillingNotifier {
     private fun send(context: Context, id: Int, title: String, body: String) {
         val key = "$id|$title|${System.currentTimeMillis() / 60000}"
         if (!notified.add(key)) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Billing warnet", NotificationManager.IMPORTANCE_HIGH)

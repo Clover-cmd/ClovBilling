@@ -21,4 +21,6 @@ jobs:
           go test ./...
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags='-s -w -H=windowsgui' -o ClovBillingBridge.exe ./cmd/clovbilling-bridge
       - name: Unit tests, lint, debug APK
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain 2>&1 | tee /tmp/gradle.log || { grep -E '^e: |error:|FAILED|What went wrong' -A2 /tmp/gradle.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }

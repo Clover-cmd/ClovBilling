@@ -254,6 +254,7 @@ class BillingCheckWorker(context: Context, params: WorkerParameters) :
     }
 }
 
+@ExperimentalGetImage
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -272,6 +273,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@ExperimentalGetImage
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClovBillingApp() {
@@ -733,6 +735,7 @@ fun PcControlDialog(
     )
 }
 
+@ExperimentalGetImage
 @Composable
 fun QrScannerDialog(onDismiss: () -> Unit, onScanned: (String) -> Unit) {
     val context = LocalContext.current

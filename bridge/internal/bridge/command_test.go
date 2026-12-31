@@ -52,7 +52,7 @@ func TestSimUnlockAndHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := app.simulationSnapshotLocked()
-	if _, err := app.applySimCommand("start", CommandRequest{PC: "PC 3", Minutes: 60}); err != nil {
+	if _, err := app.applySimCommand("start", CommandRequest{PC: "PC 4", Minutes: 60}); err != nil {
 		t.Fatal(err)
 	}
 	after := app.simulationSnapshotLocked()

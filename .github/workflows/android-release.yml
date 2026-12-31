@@ -1,0 +1,63 @@
+name: Android Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: Test and build APK
+        run: ./gradlew testDebugUnitTest assembleRelease
+      - name: Test and build Bridge
+        working-directory: bridge
+        run: |
+          go test ./...
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags='-s -w -H=windowsgui' -o dist/ClovBillingBridge.exe ./cmd/clovbilling-bridge
+          cp README.md PANDUAN-SATU-HALAMAN.md dist/
+          cd dist && sha256sum ClovBillingBridge.exe > ClovBillingBridge.exe.sha256
+          zip -r ../ClovBillingBridge-windows.zip ClovBillingBridge.exe ClovBillingBridge.exe.sha256 README.md PANDUAN-SATU-HALAMAN.md
+      - name: Prepare release assets
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/clovbilling-${TAG}.apk"
+          cp bridge/ClovBillingBridge-windows.zip dist/
+          cd dist
+          sha256sum "clovbilling-${TAG}.apk" > "clovbilling-${TAG}.apk.sha256"
+          sha256sum ClovBillingBridge-windows.zip > ClovBillingBridge-windows.zip.sha256
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ClovBilling ${{ github.ref_name }}
+          files: |
+            dist/clovbilling-${{ github.ref_name }}.apk
+            dist/clovbilling-${{ github.ref_name }}.apk.sha256
+            dist/ClovBillingBridge-windows.zip
+            dist/ClovBillingBridge-windows.zip.sha256
+          body: |
+            ## ClovBilling ${{ github.ref_name }}
+
+            Aplikasi khusus kontrol Smart Billing Warnet Jemi: peta 7 PC
+            real-time, mulai/tambah/stop/pindah/kunci-buka PC, notifikasi
+            billing, pemasukan hari ini, riwayat transaksi, Bridge PC kasir
+            scan QR, relay internet untuk akses luar jaringan.
+
+            Kontrol live terkunci sampai database dan skema Smart Billing
+            terverifikasi di PC kasir; mode baca dan simulasi ditandai jujur.
+
+            Dibuat oleh **Fikri** — TikTok [@gtfelaina](https://www.tiktok.com/@gtfelaina) ·
+            GitHub [Clover-cmd](https://github.com/Clover-cmd)
+
+            > APK debug-signed untuk sideload/testing, belum Play Store.

@@ -1,0 +1,9 @@
+*.iml
+.gradle/
+build/
+app/build/
+local.properties
+bridge/dist/
+bridge/*.zip
+bridge/*.exe
+.idea/
